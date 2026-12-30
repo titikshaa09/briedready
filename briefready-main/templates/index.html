@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>BriefReady — Project Brief Builder</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header class="navbar">
+        <a class="brand" href="/" aria-label="BriefReady home">
+            <span class="brand-icon">BR</span>
+            <span>BriefReady</span>
+        </a>
+        <span class="header-note">AI-powered project clarification</span>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">FROM FIRST MESSAGE TO SHARED PLAN</p>
+            <h1>Make every project<br><span>ready to begin.</span></h1>
+            <p class="hero-description">
+                Turn a client request into a clear, reviewable project brief.
+                Confirm what is known, surface what is unclear, and ask better questions.
+            </p>
+        </section>
+
+        <section class="analyzer-card" aria-labelledby="requestHeading">
+            <div class="section-heading">
+                <div>
+                    <span class="step-label">STEP 1</span>
+                    <h2 id="requestHeading">Paste the client request</h2>
+                    <p>An email, message, or project description all work.</p>
+                </div>
+                <span class="input-label">MAX 10,000 CHARACTERS</span>
+            </div>
+
+            <label class="sr-only" for="requirementInput">Client request</label>
+            <textarea id="requirementInput"
+                      maxlength="10000"
+                      placeholder="Example: Build a modern website quickly. Add login and payment functionality."
+                      aria-describedby="characterCount"></textarea>
+
+            <div class="input-footer">
+                <span id="characterCount">0 / 10,000 characters</span>
+                <button id="analyzeButton" class="button button-primary" type="button">
+                    Create project brief <span aria-hidden="true">→</span>
+                </button>
+            </div>
+            <p id="statusMessage" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="resultsSection" class="results-section" hidden>
+            <div class="results-heading">
+                <div>
+                    <span class="step-label">STEP 2 — REVIEW</span>
+                    <h2>Your project brief</h2>
+                    <p id="summaryText" class="results-summary"></p>
+                </div>
+                <span id="resultStatus" class="status-badge"></span>
+            </div>
+
+            <div class="metric-grid" aria-label="Brief classification counts">
+                <article class="metric-card metric-confirmed">
+                    <span class="metric-dot" aria-hidden="true"></span>
+                    <span class="metric-label">Confirmed</span>
+                    <strong id="confirmedCount">0</strong>
+                    <small>Explicitly stated</small>
+                </article>
+                <article class="metric-card metric-unclear">
+                    <span class="metric-dot" aria-hidden="true"></span>
+                    <span class="metric-label">Unclear</span>
+                    <strong id="unclearCount">0</strong>
+                    <small>Needs interpretation</small>
+                </article>
+                <article class="metric-card metric-missing">
+                    <span class="metric-dot" aria-hidden="true"></span>
+                    <span class="metric-label">Missing</span>
+                    <strong id="missingCount">0</strong>
+                    <small>Not provided yet</small>
+                </article>
+            </div>
+
+            <section class="brief-card" aria-labelledby="briefHeading">
+                <div class="brief-title-row">
+                    <div>
+                        <span class="step-label">STEP 3 — PROJECT BRIEF</span>
+                        <h2 id="briefHeading">BriefReady — Project Brief</h2>
+                        <p class="draft-label"><span></span> Draft generated · Review and edit before sharing</p>
+                    </div>
+                    <button id="copyBriefButton" class="button button-secondary" type="button">
+                        Copy brief
+                    </button>
+                </div>
+
+                <div class="brief-field">
+                    <label for="projectOverview">1. Project overview</label>
+                    <textarea id="projectOverview" class="brief-editor" rows="3"></textarea>
+                </div>
+
+                <div class="brief-columns">
+                    <section class="classification-panel panel-confirmed">
+                        <h3><span class="panel-icon">✓</span> 2. Confirmed requirements</h3>
+                        <p>Details explicitly provided by the client.</p>
+                        <div id="confirmedList" class="editable-list"></div>
+                    </section>
+                    <section class="classification-panel panel-unclear">
+                        <h3><span class="panel-icon">?</span> 3. Unclear requirements</h3>
+                        <p>Stated details that need a shared meaning.</p>
+                        <div id="unclearList" class="editable-list"></div>
+                    </section>
+                </div>
+
+                <section class="classification-panel panel-missing">
+                    <h3><span class="panel-icon">!</span> 4. Missing information</h3>
+                    <p>Project decisions that have not been provided yet.</p>
+                    <div id="missingList" class="editable-list missing-list"></div>
+                </section>
+
+                <div class="brief-field definition-field">
+                    <label for="definitionOfDone">5. Definition of done</label>
+                    <textarea id="definitionOfDone" class="brief-editor" rows="3"></textarea>
+                    <p class="field-hint">The client should confirm measurable acceptance conditions.</p>
+                </div>
+            </section>
+
+            <section class="questions-card" aria-labelledby="questionsHeading">
+                <div class="questions-title-row">
+                    <div>
+                        <span class="step-label">STEP 4 — CLARIFY</span>
+                        <h2 id="questionsHeading">Questions for the client</h2>
+                        <p>Start with the highest-priority decisions.</p>
+                    </div>
+                    <button id="copyQuestionsButton" class="button button-secondary" type="button">
+                        Copy questions
+                    </button>
+                </div>
+                <ol id="questionsList" class="questions-list"></ol>
+                <p id="noQuestionsMessage" class="empty-message" hidden>
+                    No clarification questions were generated.
+                </p>
+            </section>
+
+            <section class="review-footer">
+                <div>
+                    <h2>Ready for another request?</h2>
+                    <p>Start fresh whenever you have a new client brief to review.</p>
+                </div>
+                <button id="newBriefButton" class="button button-primary" type="button">
+                    Start new brief
+                </button>
+            </section>
+
+            <details class="transparency-card">
+                <summary>Analysis confidence and limitations</summary>
+                <p id="uncertaintyLevel"></p>
+                <p id="uncertaintyReason"></p>
+                <ul id="limitationsList"></ul>
+            </details>
+        </section>
+
+        <footer>
+            <p>BriefReady · AI-assisted drafts should always be reviewed with the client.</p>
+        </footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
